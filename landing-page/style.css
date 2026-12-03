@@ -33,6 +33,9 @@
 
 * { box-sizing: border-box; }
 
+/* anything marked hidden stays hidden, even if a rule below gives it a display */
+[hidden] { display: none !important; }
+
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 
 body {

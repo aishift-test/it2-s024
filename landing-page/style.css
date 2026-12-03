@@ -18,7 +18,8 @@
   --ink:       #1b2447;
   --body:      #4a5573;
   --body-navy: #a9b2cc;
-  --red:       #e5484d;
+  --red:       #9b2226;
+  --red-soft:  #c0393d;
 
   --line:      rgba(27, 36, 71, .12);
   --line-navy: rgba(255, 255, 255, .14);
@@ -304,7 +305,7 @@ h1, h2, h3 {
 }
 .closer b { color: var(--ink); }
 .closer--light { color: var(--body-navy); }
-.closer--light b { color: var(--white); }
+.closer--light b { color: var(--gold); }
 
 /* ------------------------------- about ------------------------------- */
 
@@ -339,9 +340,8 @@ h1, h2, h3 {
 }
 .stats li {
   background: var(--navy-2);
-  border: 1px solid var(--line-navy);
-  border-radius: 10px;
-  padding: 20px 12px;
+  border-radius: 14px;
+  padding: 22px 12px;
   text-align: center;
 }
 .stats b {
@@ -396,9 +396,11 @@ h1, h2, h3 {
   margin-bottom: 12px;
 }
 .card__quote {
+  font-family: var(--serif);
   font-style: italic;
-  color: #6b7590;
-  font-size: 15px;
+  color: #7b8499;
+  font-size: 15.5px;
+  line-height: 1.6;
   margin-bottom: 18px;
 }
 .card__pull {
@@ -419,15 +421,16 @@ h1, h2, h3 {
   position: relative;
   padding-left: 26px;
   margin-bottom: 10px;
-  font-size: 15px;
+  font-size: 15.5px;
   line-height: 1.55;
-  color: var(--body);
+  color: var(--ink);
 }
 .ticks li::before, .crosses li::before {
   position: absolute;
   left: 0;
   top: 0;
-  font-weight: 700;
+  font-weight: 400;
+  font-size: 15px;
 }
 .ticks li::before   { content: "\2713"; color: var(--gold); }
 .crosses li::before { content: "\2715"; color: var(--red); }
@@ -437,24 +440,32 @@ h1, h2, h3 {
 
 /* ------------------------------- fails ------------------------------- */
 
-.fails { display: grid; gap: 30px; margin-bottom: 30px; }
+.fails { display: grid; gap: 26px; margin-bottom: 30px; }
 
-.fail { text-align: left; }
+.fail {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 16px;
+  text-align: left;
+  padding-bottom: 26px;
+  border-bottom: 1px solid var(--line-navy);
+}
+.fail:last-child { border-bottom: 0; padding-bottom: 0; }
+
 .fail__mark {
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  background: rgba(229,72,77,.18);
-  color: var(--red);
+  background: #3a1f2c;
+  color: var(--red-soft);
   font-size: 17px;
   font-weight: 700;
   line-height: 1;
-  margin-bottom: 14px;
 }
 .fail h3 {
-  font-size: 21px;
+  font-size: 22px;
   color: var(--white);
   margin-bottom: 10px;
 }
@@ -769,6 +780,23 @@ h1, h2, h3 {
   border: 2px solid var(--gold);
 }
 .signoff b { color: var(--white); }
+
+/* --------------------- the button that follows you -------------------- */
+
+.stickybar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, rgba(21,28,57,.97), rgba(21,28,57,.9));
+  border-top: 1px solid var(--line-navy);
+  transform: translateY(130%);
+  transition: transform .3s ease;
+}
+.stickybar.is-on { transform: translateY(0); }
+.stickybar .btn { box-shadow: 0 6px 20px rgba(0,0,0,.4); }
 
 /* ------------------------------- footer ------------------------------ */
 

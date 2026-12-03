@@ -27,6 +27,21 @@
     });
   }
 
+  /* ---- the gold button that follows you down the page ---- */
+  var stickybar = $("#stickybar");
+  var hero = document.querySelector(".hero");
+
+  if (stickybar) {
+    var onScroll = function () {
+      var y = window.scrollY || window.pageYOffset;
+      var past = hero ? y > hero.offsetHeight - 60 : y > 400;
+      stickybar.classList.toggle("is-on", past);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    onScroll();
+  }
+
   /* ---- the questions: open one, the others close ---- */
   var questions = $$(".faq__q");
 

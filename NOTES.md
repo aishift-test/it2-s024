@@ -1,9 +1,10 @@
 # Notes
 
-- Project: the landing page, in the folder `landing-page/` (static HTML, CSS, JavaScript).
-- Done: the page is now the original design from the brief — navy and cream, gold buttons and gold accents, serif headings, the same sections in the same order.
-- Done: only two things changed from the original — the name is now Shubhi Mittal (was Sai Blackburn), and Shubhi's photos are used instead of the grey photo placeholders.
-- Photos used: `photo-4.jpeg` on the About section, `photo-3.jpeg` / `photo-2.jpeg` / `photo-5.jpeg` on the three case-study cards, `photo.png` on the sign-off line.
-- Next: connect a real video in the hero box, and point the Join buttons at a real payment link.
+- Project: the landing page, in the folder `landing-page/`. There are now TWO versions, kept side by side.
+- Version 1 (the main one, `landing-page/index.html`): the original design from the brief — navy and cream, gold buttons, serif headings, same sections and words as the sample. Only two things changed: the name is Shubhi Mittal, and Shubhi's photos replace the grey placeholders.
+- Version 2 (the redesigned one, `landing-page/redesign/index.html`): the bold rebuild — near-black and charcoal, one bright red button colour, big full-bleed photos, case-study carousel.
+- Both use the same photos in `landing-page/`: `photo.png`, `photo-2.jpeg` to `photo-5.jpeg`.
+- Next: connect a real video, and point the Join buttons at a real payment link.
 
-Live link: https://aishift-test.github.io/it2-s024/landing-page/
+Version 1 (original style): https://aishift-test.github.io/it2-s024/landing-page/
+Version 2 (redesign): https://aishift-test.github.io/it2-s024/landing-page/redesign/

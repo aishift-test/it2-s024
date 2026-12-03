@@ -24,7 +24,7 @@
     function step(now) {
       if (start === null) { start = now; }
       var p = Math.min((now - start) / DURATION, 1);
-      var eased = 1 - Math.pow(1 - p, 3);          // slows down at the end
+      var eased = 1 - Math.pow(1 - p, 3);
       el.textContent = Math.round(target * eased) + suffix;
       if (p < 1) { requestAnimationFrame(step); }
     }
@@ -73,23 +73,20 @@
   }
 
   /* ======================================================================
-     2. The sticky bar at the top, and the line that shows how far you are
+     2. The top bar goes solid once you leave the hero,
+        and a small bar appears on phones
      ====================================================================== */
 
-  var topbar = $("#topbar");
-  var progressBar = $("#progressBar");
+  var nav = $("#nav");
+  var mobilebar = $("#mobilebar");
   var hero = $("#hero");
 
   function onScroll() {
     var y = window.scrollY || window.pageYOffset;
+    var past = hero ? y > hero.offsetHeight - 90 : y > 400;
 
-    if (topbar && hero) {
-      topbar.classList.toggle("is-stuck", y > hero.offsetHeight - 90);
-    }
-    if (progressBar) {
-      var full = document.documentElement.scrollHeight - window.innerHeight;
-      progressBar.style.width = (full > 0 ? Math.min((y / full) * 100, 100) : 0) + "%";
-    }
+    if (nav) { nav.classList.toggle("is-stuck", past); }
+    if (mobilebar) { mobilebar.classList.toggle("is-on", past); }
   }
 
   window.addEventListener("scroll", onScroll, { passive: true });
@@ -97,14 +94,13 @@
   onScroll();
 
   /* ======================================================================
-     3. "Sound Familiar?" — tick the boxes, watch the dial fill up
+     3. "Sound Familiar?" — tick the boxes and watch the count go up
      ====================================================================== */
 
   var painButtons = $$(".pain__item");
-  var scoreNum  = $("#scoreNum");
-  var scoreRing = $("#scoreRing");
-  var scoreMsg  = $("#scoreMsg");
-  var scoreboard = $("#scoreboard");
+  var scoreNum    = $("#scoreNum");
+  var scoreMsg    = $("#scoreMsg");
+  var scoreboard  = $("#scoreboard");
 
   var MESSAGES = [
     "Tick the ones that sound like you.",
@@ -117,19 +113,14 @@
   ];
 
   function refreshScore() {
-    if (!scoreNum) { return; }
+    if (!scoreNum || !painButtons.length) { return; }
     var ticked = painButtons.filter(function (b) {
       return b.getAttribute("aria-pressed") === "true";
     }).length;
 
     scoreNum.textContent = ticked;
-    if (scoreRing) { scoreRing.style.setProperty("--p", (ticked / painButtons.length) * 100); }
-    if (scoreMsg)  { scoreMsg.textContent = MESSAGES[ticked] || MESSAGES[0]; }
-
-    if (scoreboard && ticked === painButtons.length && !scoreboard.classList.contains("is-full")) {
-      scoreboard.classList.add("is-full");
-      if (!reduceMotion) { burst(scoreboard, 26); }
-    }
+    if (scoreMsg) { scoreMsg.textContent = MESSAGES[ticked] || MESSAGES[0]; }
+    if (scoreboard) { scoreboard.classList.toggle("is-full", ticked === painButtons.length); }
   }
 
   painButtons.forEach(function (button) {
@@ -142,25 +133,39 @@
   refreshScore();
 
   /* ======================================================================
-     4. Case studies — click a name to switch
+     4. Case studies — a carousel you can scroll with the arrows
      ====================================================================== */
 
-  var tabButtons = $$(".tabs__btn");
+  var track = $("#caseTrack");
+  var prev  = $("#casePrev");
+  var next  = $("#caseNext");
 
-  tabButtons.forEach(function (button) {
-    button.addEventListener("click", function () {
-      tabButtons.forEach(function (other) {
-        var panel = document.getElementById(other.getAttribute("aria-controls"));
-        var on = other === button;
-        other.classList.toggle("is-active", on);
-        other.setAttribute("aria-selected", on ? "true" : "false");
-        if (panel) {
-          panel.classList.toggle("is-active", on);
-          panel.hidden = !on;
-        }
-      });
+  function step() {
+    if (!track) { return 320; }
+    var card = track.querySelector(".case");
+    if (!card) { return 320; }
+    var gap = parseFloat(getComputedStyle(track.querySelector(".carousel__inner")).columnGap) || 22;
+    return card.offsetWidth + gap;
+  }
+
+  if (track && prev && next) {
+    prev.addEventListener("click", function () {
+      track.scrollBy({ left: -step(), behavior: reduceMotion ? "auto" : "smooth" });
     });
-  });
+    next.addEventListener("click", function () {
+      track.scrollBy({ left: step(), behavior: reduceMotion ? "auto" : "smooth" });
+    });
+
+    // hide an arrow when there is nothing left to scroll that way
+    function refreshArrows() {
+      var max = track.scrollWidth - track.clientWidth - 4;
+      prev.style.opacity = track.scrollLeft <= 4 ? ".35" : "1";
+      next.style.opacity = track.scrollLeft >= max ? ".35" : "1";
+    }
+    track.addEventListener("scroll", refreshArrows, { passive: true });
+    window.addEventListener("resize", refreshArrows);
+    refreshArrows();
+  }
 
   /* ======================================================================
      5. Week by week — open and close
@@ -181,12 +186,13 @@
      6. Bonuses — tap each one to add it to your pile
      ====================================================================== */
 
-  var bonuses   = $$(".bonus");
-  var stackBar  = $("#stackBar");
+  var bonuses    = $$(".bonus");
+  var stackBar   = $("#stackBar");
   var stackTotal = $("#stackTotal");
-  var stackAll  = $("#stackAll");
+  var stackAll   = $("#stackAll");
 
   function refreshStack() {
+    if (!bonuses.length) { return; }
     var added = bonuses.filter(function (b) {
       return b.getAttribute("aria-pressed") === "true";
     }).length;
@@ -213,7 +219,6 @@
         b.setAttribute("aria-pressed", allOn ? "false" : "true");
       });
       refreshStack();
-      if (!allOn && !reduceMotion) { burst(stackAll, 22); }
     });
   }
   refreshStack();
@@ -264,57 +269,30 @@
   });
 
   /* ======================================================================
-     9. Little touches: light follows the mouse, buttons lean in, cards tilt
+     9. A gentle drift on the big photos as you scroll
      ====================================================================== */
 
-  if (!reduceMotion && window.matchMedia("(hover: hover)").matches) {
-
-    // a soft light that follows the mouse across the hero
-    var heroGlow = $("#heroGlow");
-    if (hero && heroGlow) {
-      hero.addEventListener("mousemove", function (event) {
-        var box = hero.getBoundingClientRect();
-        heroGlow.style.setProperty("--mx", ((event.clientX - box.left) / box.width) * 100 + "%");
-        heroGlow.style.setProperty("--my", ((event.clientY - box.top) / box.height) * 100 + "%");
+  var heroPhoto = $(".hero__photo");
+  if (heroPhoto && !reduceMotion) {
+    var ticking = false;
+    window.addEventListener("scroll", function () {
+      if (ticking) { return; }
+      ticking = true;
+      requestAnimationFrame(function () {
+        var y = window.scrollY || window.pageYOffset;
+        if (y < window.innerHeight) {
+          heroPhoto.style.transform = "scale(1) translateY(" + (y * 0.12).toFixed(1) + "px)";
+        }
+        ticking = false;
       });
-    }
-
-    // buttons lean a little towards the mouse
-    $$("[data-magnet]").forEach(function (button) {
-      button.addEventListener("mousemove", function (event) {
-        var box = button.getBoundingClientRect();
-        var dx = (event.clientX - (box.left + box.width / 2)) / (box.width / 2);
-        var dy = (event.clientY - (box.top + box.height / 2)) / (box.height / 2);
-        button.style.setProperty("--tx", (dx * 7).toFixed(1) + "px");
-        button.style.setProperty("--ty", (dy * 5).toFixed(1) + "px");
-      });
-      button.addEventListener("mouseleave", function () {
-        button.style.setProperty("--tx", "0px");
-        button.style.setProperty("--ty", "0px");
-      });
-    });
-
-    // cards tilt in 3D
-    $$(".tilt").forEach(function (card) {
-      card.addEventListener("mousemove", function (event) {
-        var box = card.getBoundingClientRect();
-        var dx = (event.clientX - (box.left + box.width / 2)) / (box.width / 2);
-        var dy = (event.clientY - (box.top + box.height / 2)) / (box.height / 2);
-        card.style.setProperty("--ry", (dx * 7).toFixed(2) + "deg");
-        card.style.setProperty("--rx", (-dy * 7).toFixed(2) + "deg");
-      });
-      card.addEventListener("mouseleave", function () {
-        card.style.setProperty("--ry", "0deg");
-        card.style.setProperty("--rx", "0deg");
-      });
-    });
+    }, { passive: true });
   }
 
   /* ======================================================================
      10. Video pop-up
      ====================================================================== */
 
-  var videoBtn = $("#videoBtn");
+  var videoBtn   = $("#videoBtn");
   var videoModal = $("#videoModal");
   var videoClose = $("#videoClose");
 
@@ -351,90 +329,5 @@
       window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
     });
   }
-
-  /* ======================================================================
-     12. Confetti — a small burst when someone clicks Join
-     ====================================================================== */
-
-  var canvas = null, ctx = null, bits = [], running = false;
-  var COLOURS = ["#FFC93C", "#FF9F1C", "#FF3D7F", "#7B5CFF", "#2EE6D6", "#FFFFFF"];
-
-  function makeCanvas() {
-    if (canvas) { return; }
-    canvas = document.createElement("canvas");
-    canvas.className = "confetti";
-    document.body.appendChild(canvas);
-    ctx = canvas.getContext("2d");
-    window.addEventListener("resize", sizeCanvas);
-    sizeCanvas();
-  }
-
-  function sizeCanvas() {
-    if (!canvas) { return; }
-    canvas.width  = window.innerWidth;
-    canvas.height = window.innerHeight;
-  }
-
-  function burst(fromEl, amount) {
-    if (reduceMotion) { return; }
-    makeCanvas();
-    sizeCanvas();
-
-    var box = fromEl.getBoundingClientRect();
-    var x = box.left + box.width / 2;
-    var y = box.top + box.height / 2;
-
-    for (var i = 0; i < amount; i++) {
-      var angle = (Math.PI * 2 * i) / amount + Math.random() * 0.5;
-      var speed = 4 + Math.random() * 7;
-      bits.push({
-        x: x, y: y,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 4,
-        w: 5 + Math.random() * 7,
-        h: 8 + Math.random() * 9,
-        rot: Math.random() * Math.PI,
-        vr: (Math.random() - 0.5) * 0.3,
-        life: 1,
-        colour: COLOURS[(Math.random() * COLOURS.length) | 0]
-      });
-    }
-
-    if (!running) { running = true; requestAnimationFrame(draw); }
-  }
-
-  function draw() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    bits = bits.filter(function (b) { return b.life > 0; });
-
-    bits.forEach(function (b) {
-      b.vy += 0.28;          // gravity
-      b.vx *= 0.99;
-      b.x += b.vx;
-      b.y += b.vy;
-      b.rot += b.vr;
-      b.life -= 0.012;
-
-      ctx.save();
-      ctx.globalAlpha = Math.max(b.life, 0);
-      ctx.translate(b.x, b.y);
-      ctx.rotate(b.rot);
-      ctx.fillStyle = b.colour;
-      ctx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h);
-      ctx.restore();
-    });
-
-    if (bits.length) {
-      requestAnimationFrame(draw);
-    } else {
-      running = false;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-    }
-  }
-
-  $$("[data-confetti]").forEach(function (button) {
-    button.addEventListener("click", function () { burst(button, 40); });
-  });
 
 })();
